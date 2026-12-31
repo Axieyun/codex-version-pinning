@@ -126,3 +126,37 @@ CODEX_SPARKLE_ENABLED=false
 - 后续（2026-12-26）Store 又把客户端拉回了 `26.1218.6710.0`（内部 `26.1218.51550`），
   说明 **只靠 hosts + 取消 Store 策略** 并不能完全阻止 Store 的重新下载/注册，需要按需复查。
 - 脚本里的版本号仅作示例，换版本时按「README → 怎么换版本」修改。
+
+### 8. 2026-12-31 追加：装回 `26.1209`（成功）
+
+目标：`26.1209.41427` / MSIX `26.1209.5187.0` / Build `40556` / CLI `0.177.4`。
+
+**结果（实测）**：
+
+| 项目 | 值 |
+|---|---|
+| MSIX（Windows 安装包） | `26.1209.5187.0` |
+| 客户端内部版本（日志 `release=`） | `26.1209.41427` |
+| Build | `40556` |
+| 下载的安装包 | `E:\ai_agent\tools\codex\OpenAI.Codex_26.1209.5187.0_x64__2p2nqsd0c76g0.Msix`（773,705,386 字节） |
+| 安装日志 | `E:\ai_agent\tools\codex\install_1209.log` |
+| 安装脚本 | `E:\ai_agent\tools\codex\install_1209.ps1`（提权 `Remove-AppxPackage` + `Add-AppxPackage`） |
+
+**下载路径（注意）**：
+- 镜像仓 `Wangnov/codex-app-mirror` 的 release `codex-app-26.1209.41427` 里有
+  `OpenAI.Codex_26.1209.5187.0_x64__2p2nqsd0c76g0.Msix`（737.9 MB）。
+- 本机系统代理（`127.0.0.1:30808` velocore）对 GitHub TLS 握手失败（schannel 35），
+  **走直连** 才下得动（`--ssl-no-revoke`，约 4 分钟）。
+
+**附加提醒（重要）**：
+
+1. **CLI 不会随应用回退**：这次装完后 `AppData\Local\OpenAI\Codex\bin\*\codex.exe` 仍是
+   `0.180.0-alpha.5.1`（12-26 随 26.1218 复制出来的）。要让 CLI 也是 `0.177.4`，
+   需要从 26.1209 安装包里取 `app\resources\codex.exe` 并覆盖/替换 `AppData\Local\OpenAI\Codex\bin\` 下那份
+   （版本号可以 `codex.exe --version` 验证）。
+2. **运行时也不会随应用回退**：装完后 `runtime.json.bundleVersion` 仍是 `26.1221.11919`
+   （12-21 之后的新版运行时）。它现在不自动升级是因为 hosts 挡住了 `persistent.oaistatic.com`；
+   要“全套 12-09 时代”需按 §5 把运行时也换成对应旧 bundle。
+3. **Store 仍可能再次推送**：`reg add HKLM\SOFTWARE\Policies\Microsoft\WindowsStore /v AutoDownload /t REG_DWORD /d 2`
+   只关“自动下载”，12-26 那次证明 Store 仍会在有更高已注册/已 stage 版本时更新。
+   每次启动前可先看 `Get-AppxPackage OpenAI.Codex` 和 `WindowsApps` 里有没有更高版本目录。
