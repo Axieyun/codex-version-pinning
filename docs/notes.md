@@ -27,6 +27,20 @@
    设置后日志 `Launching app ... enableSparkle=false enableUpdater=false`。
 7. **Store 重新 Stage**：即使设了 `AutoDownload=2`，当已注册包版本较低时 Store 依然会 Stage 更高版本（并且安装前若应用在跑会失败 `0x80073D02`）。要长期固定需要持续观察，或每次启动前清掉 staged 包。
 
+## 2026-12-31：装回 26.1209 —— 与上面操作的关键差异
+
+- 镜像仓 release `codex-app-26.1209.41427` 里有 `OpenAI.Codex_26.1209.5187.0_x64__2p2nqsd0c76g0.Msix`。
+- 通过系统代理（`127.0.0.1:30808` velocore）向 github.com 发 TLS 会失败（`schannel: failed to receive handshake`），
+  走直连可行（`curl.exe -L --ssl-no-revoke -C - -o ...`，约 4 分钟下完 737.9 MB）。
+- 提权安装脚本顺序：先 `Get-Process ChatGPT,codex | Stop-Process -Force`，
+  再 `Remove-AppxPackage`（当前 26.1218），再 `Add-AppxPackage 26.1209 msix`。
+  安装后 `Get-AppxPackage` 返回 `26.1209.5187.0`，`app.asar` 的 `"version"` 为 `26.1209.41427`，
+  日志 `release=26.1209.41427`。
+- 装完发现：**`AppData\Local\OpenAI\Codex\bin\<hash>\codex.exe` 仍是旧版 CLI**（当时 0.180.0-alpha.5.1），
+  它不随应用包回退 —— 因为它是从安装包 resources 复制到 AppData 的独立副本，只有删掉/换掉才会更新。
+- **运行时 `runtime.json.bundleVersion` 仍为 26.1221.11919**，且 app 的 `enableUpdater=false`
+  使其不会自动“自愈”回旧版。若要整套 12-09，需要再按 §5 换 runtime bundle。
+
 ## 实测版本对应（来自镜像仓/日志）
 
 | 应用 MSIX 版本 | 内部版本 | 发布时间（UTC） |
