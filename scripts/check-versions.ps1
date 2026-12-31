@@ -61,6 +61,7 @@ if (Test-Path $cli) {
 Write-Host '=== 防回弹状态 ==='
 $envVar = [Environment]::GetEnvironmentVariable('CODEX_SPARKLE_ENABLED','User')
 Write-Host "CODEX_SPARKLE_ENABLED (User) = $envVar"
+
 $hosts = 'C:\Windows\System32\drivers\etc\hosts'
 $lines = Select-String -Path $hosts -Pattern 'oaistatic' -ErrorAction SilentlyContinue
 if ($lines) { $lines | ForEach-Object { Write-Host ("hosts: " + $_.Line.Trim()) } } else { Write-Host 'hosts: 无 oaistatic 屏蔽' }
